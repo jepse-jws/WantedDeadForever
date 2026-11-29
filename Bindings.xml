@@ -1,0 +1,5 @@
+<Bindings>
+    <Binding name="WDF_TOGGLE" category="Wanted Dead Forever">
+        WDF_ToggleBook()
+    </Binding>
+</Bindings>

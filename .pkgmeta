@@ -1,0 +1,18 @@
+package-as: WantedDeadForever
+enable-nolib-creation: no
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+license-output: LICENSE
+
+ignore:
+  - .git
+  - .github
+  - .gitignore
+  - .gitattributes
+  - .pkgmeta
+  - README.md
+  - CURSEFORGE.md
+  - screenshots

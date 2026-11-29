@@ -1,0 +1,15 @@
+# Normalize text files to LF across Linux/Windows/macOS
+* text=auto eol=lf
+*.lua text eol=lf
+*.toc text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# Binary WoW media assets
+*.tga binary
+*.blp binary
+*.png binary
+*.ogg binary
+*.mp3 binary
+*.ttf binary

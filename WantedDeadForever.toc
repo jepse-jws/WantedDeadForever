@@ -1,0 +1,28 @@
+## Interface: 16001
+## Title: |cffc83232Wanted Dead|r |cffe6c88aForever|r
+## Notes: Open-world PvP bounty registry, Direct-Gold Seal of Trust, Honesty ratings, Paid Leaderboard, and integrated Death Notes grimoire.
+## Author: WDF Project
+## Version: 0.1.0
+## IconTexture: Interface\AddOns\WantedDeadForever\Media\WaxSeal
+## Category: PvP
+## X-Category: PvP
+## X-License: MIT
+## X-Curse-Project-ID:
+## X-Wago-ID:
+## X-Website:
+## AddonCompartmentFunc: WDF_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: WDF_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: WDF_OnAddonCompartmentLeave
+## SavedVariables: WantedDeadForeverDB
+
+Core\Init.lua
+Core\Fonts.lua
+Systems\Database.lua
+Systems\Comms.lua
+Systems\Tracker.lua
+Systems\MailTrust.lua
+UI\Alerts.lua
+UI\DeathPopup.lua
+UI\MailOverlay.lua
+UI\BookFrame.lua
+UI\MinimapButton.lua
