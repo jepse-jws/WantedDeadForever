@@ -1,6 +1,6 @@
 # WDF — Wanted Dead Forever
 
-**A player-funded Open-World PvP Bounty Registry, Direct-Gold Seal of Trust, Paid Leaderboard, and Integrated Death Notes Grimoire for World of Warcraft: Forever (`Interface: 16001`).**
+**A Open-World PvP Bounty Registry, Direct-Gold Seal of Trust, Paid Leaderboard, and Integrated Death Notes Grimoire for World of Warcraft: Forever.**
 
 ---
 
@@ -13,9 +13,7 @@
   4. **Wanted Board** (`Add Gold to Pot` to stack gold onto an active outlaw).
 - **Open-World Azeroth Only:** Battlegrounds, Arenas, dungeons, and raids are excluded.
 - **Permanent Registry, Zone Picker & Most Wanted:** Bounties never expire until slain. Filter the Wanted Board by **All Zones**, **This Zone**, or any active outlaw zone. Multiple patrons' bounties stack into one pot—targets with **3+ patrons** or **20g+ pot** earn the **`[MOST WANTED]`** badge.
-- **Two-Lock Direct-Gold "Seal of Trust" (No CoD Needed!):**
-  - **Lock 1 — Poster Side (Wallet Delta + `MAIL_SEND_SUCCESS`):** Once a bounty is slain, the poster opens any mailbox and clicks **Pre-Fill Pay** in the docked WDF panel—automatically filling the bounty hunter's name, standardized `[WDF #ID] PAY ... [S:SEAL]` subject, and exact **Send Money** gold. On send, WDF verifies real copper left the poster's wallet (`GetMoney()` delta) and pauses the 24h timer during mail transit. Removing or lowering the gold before clicking Send is rejected immediately.
-  - **Lock 2 — Bounty Hunter Side (Un-Forgeable Server Receipt):** When the gold mail arrives in the bounty hunter's inbox, WDF audits Blizzard's server-reported `money >= amountCopper`, exact sender, and Seal Token—automatically stamping the contract **PAID**, boosting the poster's **Honesty Rating**, and unlocking the **Paid Leaderboard**. Empty or short-changed WDF mails trigger a **PAY MISMATCH** alert to suspend posting privileges.
+- **Two-Lock Direct-Gold "Seal of Trust"**
 - **Anti-Grief Limits, Timers & Redemption:**
   - **Max 5 active bounties** per player at a time (default reward `1g`).
   - **1-hour wait** before an unslain open bounty can be cancelled.
@@ -48,24 +46,10 @@
 | `/wdf peer <FriendName>` | Pair directly with an online friend for whisper sync |
 | `/wdf scale <0.75-2.5>` | Resize the parchment book frame |
 | `/wdf minimap` | Toggle the Crimson Wax Seal minimap button |
-| `/wdf help` | Print all commands (including solo simulation test commands) |
+| `/wdf help` | Print all commands |
 
 ---
 
-## Publishing & Releasing (GitHub + CurseForge)
-
-This repository is pre-configured for **BigWigsMods Packager** (`.pkgmeta` + `.github/workflows/release.yml`):
-
-1. Create your project on **CurseForge** and paste its numeric Project ID into `## X-Curse-Project-ID:` in `WantedDeadForever.toc`.
-2. Add your CurseForge API Token as a GitHub Repository Secret named `CF_API_KEY` (and optionally `WAGO_API_TOKEN`).
-3. Update `CHANGELOG.md` and `## Version:` in `WantedDeadForever.toc`, commit, then push a version tag:
-   ```bash
-   git tag -a v0.1.0 -m "Release v0.1.0"
-   git push origin main --tags
-   ```
-   GitHub Actions will automatically package a clean `.zip`, publish a GitHub Release, and upload to CurseForge.
-
----
 
 ## Fair Play & In-Game Gold Only
 
