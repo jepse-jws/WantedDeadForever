@@ -1,6 +1,4 @@
-# WDF — Wanted Dead Forever
-
-**A Open-World PvP Bounty Registry, Direct-Gold Seal of Trust, Paid Leaderboard, and Integrated Death Notes Grimoire for World of Warcraft: Forever.**
+<img width="1280" height="600" alt="image" src="https://github.com/user-attachments/assets/9ff4e6a0-6fcb-4f63-ae0c-4e7b6fbb4239" />
 
 ---
 
