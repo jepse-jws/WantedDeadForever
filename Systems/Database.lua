@@ -342,6 +342,7 @@ function DB.CreateBounty(opts)
         paidAt = nil,
         paidVia = nil,
         unpaidAt = nil,
+        isTest = (opts.isTest == true) or (tInfo.isTest == true) or false,
     }
 
     store.bounties[id] = bounty

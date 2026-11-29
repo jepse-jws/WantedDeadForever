@@ -11,6 +11,10 @@ end
 WDF.VERSION = tocVer
 WDF.MEDIA = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Media\\"
 
+-- Keep false for public/GitHub/CurseForge releases!
+-- Flip to true locally ONLY when testing (/wdf test* stays 100% local and never syncs live).
+WDF.DEV_MODE = false
+
 -- Detect WoW Forever (project ID 18 / WOW_PROJECT_CAMELOT, interface 16000-19999)
 local interfaceVersion = select(4, GetBuildInfo()) or 0
 WDF.IsForever = (WOW_PROJECT_ID == 18)
@@ -563,33 +567,35 @@ SlashCmdList["WANTEDDEADFOREVER"] = function(rawMsg)
             end
             WDF.Print("Added peer |cffffd27d" .. target .. "|r and initiated sync.")
         end
-    elseif cmd == "testdeath" then
+    elseif WDF.DEV_MODE and cmd == "testdeath" then
         local outlaw = WDF.MakeRandomOutlaw(rest)
+        outlaw.isTest = true
         local entry, _, wasReopened = WDF.DB.RecordKillerDeath(outlaw.name, outlaw)
-        WDF.Print("Simulated PvP death to |cffffd27d" .. outlaw.name .. "|r in " .. outlaw.zone .. ".")
+        WDF.Print("[LOCAL TEST] Simulated PvP death to |cffffd27d" .. outlaw.name .. "|r in " .. outlaw.zone .. ".")
         if WDF.DeathPopup and WDF.DeathPopup.ShowForKiller then
             WDF.DeathPopup.ShowForKiller(outlaw, entry, wasReopened)
         end
-    elseif cmd == "testbounty" then
+    elseif WDF.DEV_MODE and cmd == "testbounty" then
         local targetName, goldStr = rest:match("^(.-)%s+(%d+%.?%d*)$")
         local gold = tonumber(goldStr) or 5
         local outlaw = WDF.MakeRandomOutlaw(targetName or rest)
+        outlaw.isTest = true
         local bounty, err = WDF.DB.CreateBounty({
             targetName = outlaw.name,
             targetInfo = outlaw,
             amountCopper = math.floor(gold * 10000),
             note = "Ganked in " .. outlaw.zone,
+            isTest = true,
         })
         if bounty then
-            if WDF.Comms then WDF.Comms.BroadcastBounty(bounty, true) end
             if WDF.Alerts then
                 WDF.Alerts.ShowNewBounty(bounty)
             end
-            WDF.Print("Posted test bounty |cffffd700#" .. bounty.id .. "|r (" .. WDF.FormatMoney(bounty.amountCopper, true) .. ") on |cffffd27d" .. bounty.targetName .. "|r.")
+            WDF.Print("[LOCAL TEST] Posted local test bounty |cffffd700#" .. bounty.id .. "|r (" .. WDF.FormatMoney(bounty.amountCopper, true) .. ") on |cffffd27d" .. bounty.targetName .. "|r (not broadcast).")
         else
             WDF.Print("|cffff5555Cannot post bounty:|r " .. tostring(err))
         end
-    elseif cmd == "testspot" then
+    elseif WDF.DEV_MODE and cmd == "testspot" then
         local name = WDF.Trim(rest)
         local bounty
         if name ~= "" then
@@ -605,7 +611,7 @@ SlashCmdList["WANTEDDEADFOREVER"] = function(rawMsg)
             local outlaw = WDF.MakeRandomOutlaw(name)
             WDF.Alerts.ShowWantedSpotted(outlaw.name, 50000, outlaw.zone)
         end
-    elseif cmd == "testkill" then
+    elseif WDF.DEV_MODE and cmd == "testkill" then
         local name = WDF.Trim(rest)
         local targetName = name
         if targetName == "" then
@@ -631,10 +637,10 @@ SlashCmdList["WANTEDDEADFOREVER"] = function(rawMsg)
 
         if #claimed > 0 then
             for _, b in ipairs(claimed) do
-                if WDF.Comms then WDF.Comms.BroadcastKill(b, true) end
+                b.isTest = true
             end
             WDF.Alerts.ShowKillClaimed(targetName, claimed)
-            WDF.Print(string.format("Simulated kill on |cffffd27d%s|r! Claimed %d contract(s). Poster now has 24h to send direct gold mail!", targetName, #claimed))
+            WDF.Print(string.format("[LOCAL TEST] Simulated kill on |cffffd27d%s|r! Claimed %d local contract(s).", targetName, #claimed))
         elseif noteUpdated then
             WDF.Alerts.ShowDeathNoteRevenge(noteUpdated)
             WDF.Print("|cff44cc66DEBT PAID!|r Open |cffffd27d/wdf notes|r to watch |cffffd27d" .. noteUpdated.name .. "|r get scratched off!")
@@ -644,7 +650,7 @@ SlashCmdList["WANTEDDEADFOREVER"] = function(rawMsg)
         if noteUpdated and WDF.Book and WDF.Book.IsShown and WDF.Book.IsShown() then
             WDF.Book.RunPendingEraseAnimations()
         end
-    elseif cmd == "testpay" then
+    elseif WDF.DEV_MODE and cmd == "testpay" then
         local cid = WDF.Trim(rest):upper()
         local bounty = cid ~= "" and WDF.DB.GetBountyByID(cid) or nil
         if not bounty then
@@ -659,15 +665,15 @@ SlashCmdList["WANTEDDEADFOREVER"] = function(rawMsg)
             WDF.Print("No SLAIN/MAIL_SENT contract found. Run |cffffd27d/wdf testkill|r first.")
             return
         end
+        bounty.isTest = true
         local ok, err = WDF.DB.MarkBountyPaid(bounty.id, "SIMULATED_RECEIPT")
         if ok then
-            if WDF.Comms then WDF.Comms.BroadcastPaid(bounty, true) end
             WDF.Alerts.ShowBountyPaid(bounty)
-            WDF.Print("Simulated gold mail verified for |cffffd700#" .. bounty.id .. "|r! Logged to Leaderboard.")
+            WDF.Print("[LOCAL TEST] Simulated gold mail verified for |cffffd700#" .. bounty.id .. "|r (local only).")
         else
             WDF.Print("|cffff5555Error:|r " .. tostring(err))
         end
-    elseif cmd == "testexpire" then
+    elseif WDF.DEV_MODE and cmd == "testexpire" then
         local cid = WDF.Trim(rest):upper()
         local bounty = cid ~= "" and WDF.DB.GetBountyByID(cid) or nil
         if not bounty then
@@ -682,10 +688,11 @@ SlashCmdList["WANTEDDEADFOREVER"] = function(rawMsg)
             WDF.Print("No SLAIN contract to expire. Run |cffffd27d/wdf testkill|r first.")
             return
         end
+        bounty.isTest = true
         bounty.killTime = WDF.Now() - (WDF.DB.PAY_DEADLINE_SEC + 60)
         local expired = WDF.DB.ProcessOverdueBounties()
-        WDF.Print("Fast-forwarded #" .. bounty.id .. " past 24h deadline (" .. #expired .. " auto-suspended). Check Leaderboard -> Suspended to test Redemption!")
-    elseif cmd == "testredeem" then
+        WDF.Print("[LOCAL TEST] Fast-forwarded #" .. bounty.id .. " past 24h deadline (" .. #expired .. " auto-suspended). Check Leaderboard -> Suspended to test Redemption!")
+    elseif WDF.DEV_MODE and cmd == "testredeem" then
         local cid = WDF.Trim(rest):upper()
         local bounty = cid ~= "" and WDF.DB.GetBountyByID(cid) or nil
         if not bounty then
@@ -700,10 +707,10 @@ SlashCmdList["WANTEDDEADFOREVER"] = function(rawMsg)
             WDF.Print("No UNPAID contract found. Run |cffffd27d/wdf testexpire|r first.")
             return
         end
+        bounty.isTest = true
         local ok, res = WDF.DB.CompleteRedemption(bounty.id)
         if ok then
-            if WDF.Comms then WDF.Comms.BroadcastRedemption(bounty, true) end
-            WDF.Print("|cff44dd66REDEMPTION COMPLETE!|r Debt for #" .. bounty.id .. " settled — posting ban lifted!")
+            WDF.Print("[LOCAL TEST] |cff44dd66REDEMPTION COMPLETE!|r Debt for #" .. bounty.id .. " settled (local only) — suspension lifted!")
         else
             WDF.Print("|cffff5555" .. tostring(res) .. "|r")
         end
@@ -712,24 +719,28 @@ SlashCmdList["WANTEDDEADFOREVER"] = function(rawMsg)
             WDF.DB.ResetAll()
             WDF.Print("All WDF data has been reset.")
         else
-            WDF.Print("Type |cffffd27d/wdf reset confirm|r to wipe all bounties, leaderboard, bans, and Death Notes.")
+            WDF.Print("Type |cffffd27d/wdf reset confirm|r to wipe all bounties, leaderboard, suspensions, and Death Notes.")
         end
     elseif cmd == "help" then
         WDF.Print("Commands:")
-        WDF.Print("  |cffffd27d/wdf|r - Open/close Wanted Dead Forever (see Guide tab inside)")
+        WDF.Print("  |cffffd27d/wdf|r - Open/close Wanted Dead Forever (default keybind: Shift+B)")
         WDF.Print("  |cffffd27d/bounty <gold> [note]|r - Place a verified bounty on your targeted enemy player")
         WDF.Print("  |cffffd27d/wdf guide|r - Open the in-book User Guide")
+        WDF.Print("  |cffffd27d/wdf settings|r - Open the in-book Settings tab")
         WDF.Print("  |cffffd27d/wdf peer <FriendName>|r - Pair with an online friend & sync")
-        WDF.Print("  |cffffd27d/wdf sync [Name]|r - Sync registry with guild/party/peers")
+        WDF.Print("  |cffffd27d/wdf sync [Name]|r - Refresh registry with guild/party/peers")
         WDF.Print("  |cffffd27d/wdf scale <0.75-2.5>|r - Resize the book")
         WDF.Print("  |cffffd27d/wdf minimap|r - Toggle Wax Seal minimap button")
-        WDF.Print("  |cffffd27d/wdf testdeath [Name]|r - Simulate death + Bounty Popup")
-        WDF.Print("  |cffffd27d/wdf testbounty [Name] [Gold]|r - Post & broadcast a test bounty")
-        WDF.Print("  |cffffd27d/wdf testspot [Name]|r - Test Red Seal Raid-Warning spotted alert")
-        WDF.Print("  |cffffd27d/wdf testkill [Name]|r - Simulate killing a bounty target / Death Note")
-        WDF.Print("  |cffffd27d/wdf testpay [ID]|r - Simulate verified gold receipt -> Leaderboard")
-        WDF.Print("  |cffffd27d/wdf testexpire [ID]|r - Fast-forward 24h payment timer -> Auto-Suspend")
-        WDF.Print("  |cffffd27d/wdf testredeem [ID]|r - Simulate Redemption mail sent -> Lift Suspension")
+        if WDF.DEV_MODE then
+            WDF.Print("  |cffaaaaaa-- Local Dev Test Commands (never broadcast) --|r")
+            WDF.Print("  |cffffd27d/wdf testdeath [Name]|r - Simulate death + Bounty Popup")
+            WDF.Print("  |cffffd27d/wdf testbounty [Name] [Gold]|r - Create a local test bounty")
+            WDF.Print("  |cffffd27d/wdf testspot [Name]|r - Test Red Seal Raid-Warning spotted alert")
+            WDF.Print("  |cffffd27d/wdf testkill [Name]|r - Simulate killing a bounty target / Death Note")
+            WDF.Print("  |cffffd27d/wdf testpay [ID]|r - Simulate verified gold receipt -> Leaderboard")
+            WDF.Print("  |cffffd27d/wdf testexpire [ID]|r - Fast-forward 24h payment timer -> Auto-Suspend")
+            WDF.Print("  |cffffd27d/wdf testredeem [ID]|r - Simulate Redemption mail sent -> Lift Suspension")
+        end
         WDF.Print("  |cffffd27d/wdf reset confirm|r - Clear all saved data")
     else
         WDF.Print("Unknown command. Type |cffffd27d/wdf help|r for options.")
